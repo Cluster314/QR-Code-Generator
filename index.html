@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>QR Code Generator</title>
+  
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+
+  <style>
+    * {
+      box-sizing: border-box;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    body {
+      background-color: #f4f6f8;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      margin: 0;
+      padding: 20px;
+    }
+
+    .card {
+      background: #ffffff;
+      padding: 30px;
+      border-radius: 12px;
+      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+      width: 100%;
+      max-width: 420px;
+      text-align: center;
+    }
+
+    /* Style for image-only view mode */
+    body.image-only-mode {
+      background-color: #ffffff;
+    }
+
+    body.image-only-mode .card {
+      box-shadow: none;
+      padding: 0;
+      background: transparent;
+      width: auto;
+    }
+
+    h1 {
+      margin-top: 0;
+      color: #333333;
+      font-size: 1.5rem;
+    }
+
+    .input-group {
+      display: flex;
+      gap: 10px;
+      margin-top: 20px;
+    }
+
+    input[type="text"] {
+      flex: 1;
+      padding: 12px;
+      border: 2px solid #e0e0e0;
+      border-radius: 6px;
+      font-size: 1rem;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    input[type="text"]:focus {
+      border-color: #007bff;
+    }
+
+    button {
+      padding: 12px 20px;
+      background-color: #007bff;
+      color: white;
+      border: none;
+      border-radius: 6px;
+      font-weight: bold;
+      cursor: pointer;
+      transition: background-color 0.2s;
+    }
+
+    button:hover {
+      background-color: #0056b3;
+    }
+
+    #qrcode-container {
+      margin-top: 20px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    #qrcode img {
+      margin: 0 auto;
+      border: 8px solid #ffffff;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+      border-radius: 4px;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="card">
+    <div id="ui-wrapper">
+      <h1>QR Code Generator</h1>
+      <form id="qr-form" onsubmit="handleFormSubmit(event)">
+        <div class="input-group">
+          <input 
+            type="text" 
+            id="url-input" 
+            placeholder="Enter URL (e.g., google.com)" 
+            required 
+          />
+          <button type="submit">Generate</button>
+        </div>
+      </form>
+    </div>
+
+    <div id="qrcode-container">
+      <div id="qrcode"></div>
+    </div>
+  </div>
+
+  <script>
+    let qrcode = null;
+
+    // Helper: Add https:// if no protocol exists
+    function formatUrl(input) {
+      let trimmed = input.trim();
+      if (!/^https?:\/\//i.test(trimmed)) {
+        trimmed = 'https://' + trimmed;
+      }
+      return trimmed;
+    }
+
+    // Render the QR code and hide all UI elements except the QR image
+    function renderQRCodeOnly(text) {
+      // Hide the form and title header
+      document.getElementById('ui-wrapper').style.display = 'none';
+      document.body.classList.add('image-only-mode');
+
+      // Clear previous QR code if exists
+      const container = document.getElementById('qrcode');
+      container.innerHTML = '';
+
+      // Generate the new QR Code
+      qrcode = new QRCode(container, {
+        text: text,
+        width: 256,
+        height: 256,
+        colorDark: "#000000",
+        colorLight: "#ffffff",
+        correctLevel: QRCode.CorrectLevel.H
+      });
+    }
+
+    // Update the browser's address bar without reloading
+    function setUrlParameter(targetUrl) {
+      const currentUrl = new URL(window.location.href);
+      currentUrl.searchParams.set('url', targetUrl);
+      window.history.pushState({}, '', currentUrl);
+    }
+
+    // Handle form submit
+    function handleFormSubmit(event) {
+      event.preventDefault();
+      const rawInput = document.getElementById('url-input').value;
+      if (!rawInput) return;
+
+      const formattedUrl = formatUrl(rawInput);
+      
+      setUrlParameter(formattedUrl);
+      renderQRCodeOnly(formattedUrl);
+    }
+
+    // Check URL parameters on page load
+    window.addEventListener('DOMContentLoaded', () => {
+      const urlParams = new URLSearchParams(window.location.search);
+      const urlParam = urlParams.get('url');
+
+      if (urlParam) {
+        const formattedUrl = formatUrl(urlParam);
+        renderQRCodeOnly(formattedUrl);
+      }
+    });
+  </script>
+</body>
+</html>
